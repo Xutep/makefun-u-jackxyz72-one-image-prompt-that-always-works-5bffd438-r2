@@ -15,6 +15,10 @@ def validate(text: str) -> None:
     if len(lines) != 2:
         raise ValueError("Entry must contain exactly two lines.")
     prompt, detail = lines
+    if prompt != prompt.strip() or detail != detail.strip():
+        raise ValueError("Entry lines must not have leading or trailing whitespace.")
+    if "[subject]" not in prompt:
+        raise ValueError("Prompt line must contain the '[subject]' placeholder.")
     if len(text) > 140:
         raise ValueError("Entry must be at most 140 characters.")
     if len(prompt) > 140:
@@ -22,7 +26,8 @@ def validate(text: str) -> None:
     lowered = text.lower()
     if any(word in lowered for word in BANNED):
         raise ValueError("Entry contains a banned word.")
-    if any(word not in prompt.lower() for word in detail.lower().split()):
+    content_words = [word for word in detail.lower().split() if word != "a"]
+    if any(word not in prompt.lower() for word in content_words):
         raise ValueError("Detail words must appear in the prompt line.")
 
 
